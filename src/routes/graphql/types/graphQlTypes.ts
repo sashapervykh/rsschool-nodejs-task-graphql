@@ -9,6 +9,8 @@ export interface CreateUserInputInterface {
   balance: number;
 }
 
+export type ChangeUserInputInterface = Partial<CreateUserInputInterface>;
+
 export interface CreateProfileInputInterface {
   isMale: boolean;
   yearOfBirth: number;
@@ -16,10 +18,21 @@ export interface CreateProfileInputInterface {
   memberTypeId: 'BASIC' | 'BUSINESS';
 }
 
+export interface ChangeProfileInputInterface {
+  isMale?: boolean;
+  yearOfBirth?: number;
+  memberTypeId?: 'BASIC' | 'BUSINESS';
+}
+
 export interface CreatePostInputInterface {
   title: string;
   content: string;
   authorId: string;
+}
+
+export interface ChangePostInputInterface {
+  title?: string;
+  content?: string;
 }
 
 export interface ProfileInterface {

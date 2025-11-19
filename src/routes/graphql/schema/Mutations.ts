@@ -9,6 +9,9 @@ import {
 } from 'graphql';
 import { MemberTypeId, PostType, ProfileType, UserType } from './sourceTypes.js';
 import {
+  ChangePostInputInterface,
+  ChangeProfileInputInterface,
+  ChangeUserInputInterface,
   CreatePostInputInterface,
   CreateProfileInputInterface,
   CreateUserInputInterface,
@@ -24,6 +27,14 @@ const CreateUserInput = new GraphQLInputObjectType({
   },
 });
 
+const ChangeUserInput = new GraphQLInputObjectType({
+  name: 'ChangeUserInput',
+  fields: {
+    name: { type: GraphQLString },
+    balance: { type: GraphQLFloat },
+  },
+});
+
 const CreateProfileInput = new GraphQLInputObjectType({
   name: 'CreateProfileInput',
   fields: {
@@ -34,12 +45,29 @@ const CreateProfileInput = new GraphQLInputObjectType({
   },
 });
 
+const ChangeProfileInput = new GraphQLInputObjectType({
+  name: 'ChangeProfileInput',
+  fields: {
+    isMale: { type: GraphQLBoolean },
+    yearOfBirth: { type: GraphQLInt },
+    memberTypeId: { type: MemberTypeId },
+  },
+});
+
 const CreatePostInput = new GraphQLInputObjectType({
   name: 'CreatePostInput',
   fields: {
     title: { type: new GraphQLNonNull(GraphQLString) },
     content: { type: new GraphQLNonNull(GraphQLString) },
     authorId: { type: new GraphQLNonNull(UUIDType) },
+  },
+});
+
+const ChangePostInput = new GraphQLInputObjectType({
+  name: 'ChangePostInput',
+  fields: {
+    title: { type: GraphQLString },
+    content: { type: GraphQLString },
   },
 });
 
@@ -93,6 +121,48 @@ export const Mutations = new GraphQLObjectType({
       resolve: async (_source, { id }: { id: string }, ctx: GqlContext) => {
         await ctx.prisma.post.delete({ where: { id: id } });
         return `Post with id ${id} deleted successfully`;
+      },
+    },
+    changeUser: {
+      type: new GraphQLNonNull(UserType),
+      args: {
+        id: { type: new GraphQLNonNull(UUIDType) },
+        dto: { type: new GraphQLNonNull(ChangeUserInput) },
+      },
+      resolve: (
+        _source,
+        { id, dto }: { id: string; dto: ChangeUserInputInterface },
+        ctx: GqlContext,
+      ) => {
+        return ctx.prisma.user.update({ where: { id: id }, data: dto });
+      },
+    },
+    changePost: {
+      type: new GraphQLNonNull(PostType),
+      args: {
+        id: { type: new GraphQLNonNull(UUIDType) },
+        dto: { type: new GraphQLNonNull(ChangePostInput) },
+      },
+      resolve: (
+        _source,
+        { id, dto }: { id: string; dto: ChangePostInputInterface },
+        ctx: GqlContext,
+      ) => {
+        return ctx.prisma.post.update({ where: { id: id }, data: dto });
+      },
+    },
+    changeProfile: {
+      type: new GraphQLNonNull(ProfileType),
+      args: {
+        id: { type: new GraphQLNonNull(UUIDType) },
+        dto: { type: new GraphQLNonNull(ChangeProfileInput) },
+      },
+      resolve: (
+        _source,
+        { id, dto }: { id: string; dto: ChangeProfileInputInterface },
+        ctx: GqlContext,
+      ) => {
+        return ctx.prisma.profile.update({ where: { id: id }, data: dto });
       },
     },
   },
