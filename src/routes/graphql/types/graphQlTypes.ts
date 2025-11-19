@@ -21,3 +21,14 @@ export interface CreatePostInputInterface {
   content: string;
   authorId: string;
 }
+
+export interface ProfileInterface {
+  id: string;
+  isMale: boolean;
+  yearOfBirth: number;
+  memberTypeId: string;
+}
+
+export interface UserInterface {
+  id: string;
+}
