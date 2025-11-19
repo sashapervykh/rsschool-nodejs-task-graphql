@@ -1,7 +1,8 @@
 import { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox';
 import { createGqlResponseSchema, gqlResponseSchema } from './schemas.js';
-import { graphql } from 'graphql';
+import { graphql, validate, specifiedRules, parse } from 'graphql';
 import { graphqlSchema } from './schema/schema.js';
+import depthLimit from 'graphql-depth-limit';
 
 const plugin: FastifyPluginAsyncTypebox = async (fastify) => {
   const { prisma } = fastify;
@@ -16,6 +17,18 @@ const plugin: FastifyPluginAsyncTypebox = async (fastify) => {
       },
     },
     async handler(req) {
+      const validationRules = [...specifiedRules, depthLimit(5)];
+
+      const validationErrors = validate(
+        graphqlSchema,
+        parse(req.body.query),
+        validationRules,
+      );
+
+      if (validationErrors.length > 0) {
+        return { errors: validationErrors };
+      }
+
       return graphql({
         schema: graphqlSchema,
         source: req.body.query,
