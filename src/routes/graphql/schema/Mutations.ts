@@ -165,5 +165,39 @@ export const Mutations = new GraphQLObjectType({
         return ctx.prisma.profile.update({ where: { id: id }, data: dto });
       },
     },
+    subscribeTo: {
+      type: new GraphQLNonNull(GraphQLString),
+      args: {
+        userId: { type: new GraphQLNonNull(UUIDType) },
+        authorId: { type: new GraphQLNonNull(UUIDType) },
+      },
+      resolve: async (
+        _source,
+        { userId, authorId }: { userId: string; authorId: string },
+        ctx: GqlContext,
+      ) => {
+        await ctx.prisma.subscribersOnAuthors.create({
+          data: { subscriberId: userId, authorId },
+        });
+        return 'Subscribed successfully';
+      },
+    },
+    unsubscribeFrom: {
+      type: new GraphQLNonNull(GraphQLString),
+      args: {
+        userId: { type: new GraphQLNonNull(UUIDType) },
+        authorId: { type: new GraphQLNonNull(UUIDType) },
+      },
+      resolve: async (
+        _source,
+        { userId, authorId }: { userId: string; authorId: string },
+        ctx: GqlContext,
+      ) => {
+        await ctx.prisma.subscribersOnAuthors.delete({
+          where: { subscriberId_authorId: { subscriberId: userId, authorId } },
+        });
+        return 'Unsubscribed successfully';
+      },
+    },
   },
 });
