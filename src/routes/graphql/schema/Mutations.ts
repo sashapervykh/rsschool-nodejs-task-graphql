@@ -27,10 +27,10 @@ const CreateUserInput = new GraphQLInputObjectType({
 const CreateProfileInput = new GraphQLInputObjectType({
   name: 'CreateProfileInput',
   fields: {
-    id: { type: new GraphQLNonNull(UUIDType) },
     isMale: { type: new GraphQLNonNull(GraphQLBoolean) },
     yearOfBirth: { type: new GraphQLNonNull(GraphQLInt) },
-    MemberTypeId: { type: new GraphQLNonNull(MemberTypeId) },
+    userId: { type: new GraphQLNonNull(UUIDType) },
+    memberTypeId: { type: new GraphQLNonNull(MemberTypeId) },
   },
 });
 
@@ -69,6 +69,30 @@ export const Mutations = new GraphQLObjectType({
       args: { dto: { type: new GraphQLNonNull(CreatePostInput) } },
       resolve: (_source, { dto }: { dto: CreatePostInputInterface }, ctx: GqlContext) => {
         return ctx.prisma.post.create({ data: dto });
+      },
+    },
+    deleteUser: {
+      type: new GraphQLNonNull(GraphQLString),
+      args: { id: { type: new GraphQLNonNull(UUIDType) } },
+      resolve: async (_source, { id }: { id: string }, ctx: GqlContext) => {
+        await ctx.prisma.user.delete({ where: { id: id } });
+        return `User with id ${id} deleted successfully`;
+      },
+    },
+    deleteProfile: {
+      type: new GraphQLNonNull(GraphQLString),
+      args: { id: { type: new GraphQLNonNull(UUIDType) } },
+      resolve: async (_source, { id }: { id: string }, ctx: GqlContext) => {
+        await ctx.prisma.profile.delete({ where: { id: id } });
+        return `Profile with id ${id} deleted successfully`;
+      },
+    },
+    deletePost: {
+      type: new GraphQLNonNull(GraphQLString),
+      args: { id: { type: new GraphQLNonNull(UUIDType) } },
+      resolve: async (_source, { id }: { id: string }, ctx: GqlContext) => {
+        await ctx.prisma.post.delete({ where: { id: id } });
+        return `Post with id ${id} deleted successfully`;
       },
     },
   },
