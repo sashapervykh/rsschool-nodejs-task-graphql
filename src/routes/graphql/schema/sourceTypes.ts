@@ -69,7 +69,7 @@ export const UserType: GraphQLObjectType<UserInterface, GqlContext> =
       posts: {
         type: new GraphQLNonNull(new GraphQLList(new GraphQLNonNull(PostType))),
         resolve: (source: UserInterface, _args, ctx: GqlContext) => {
-          return ctx.prisma.post.findMany({ where: { authorId: source.id } });
+          return ctx.loaders.post.load(source.id);
         },
       },
       userSubscribedTo: {
