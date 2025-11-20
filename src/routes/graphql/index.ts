@@ -4,6 +4,7 @@ import { graphql, validate, specifiedRules, parse } from 'graphql';
 import { graphqlSchema } from './schema/schema.js';
 import depthLimit from 'graphql-depth-limit';
 import {
+  createMemberTypeLoader,
   createProfileLoader,
   createSubscribedToUserLoader,
   createUsersLoader,
@@ -46,6 +47,7 @@ const plugin: FastifyPluginAsyncTypebox = async (fastify) => {
             userSubscribedTo: createUserSubscribedToLoader(prisma),
             subscribedToUser: createSubscribedToUserLoader(prisma),
             profile: createProfileLoader(prisma),
+            memberType: createMemberTypeLoader(prisma),
           },
         },
       });

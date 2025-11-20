@@ -47,7 +47,7 @@ export const ProfileType = new GraphQLObjectType({
     memberType: {
       type: new GraphQLNonNull(MemberType),
       resolve: (source: ProfileInterface, _args, ctx: GqlContext) => {
-        return ctx.prisma.memberType.findUnique({ where: { id: source.memberTypeId } });
+        return ctx.loaders.memberType.load(source.memberTypeId);
       },
     },
   },

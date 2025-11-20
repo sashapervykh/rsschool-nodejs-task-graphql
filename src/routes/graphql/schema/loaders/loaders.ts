@@ -1,4 +1,4 @@
-import { PrismaClient, Profile, User } from '@prisma/client';
+import { MemberType, PrismaClient, Profile, User } from '@prisma/client';
 import DataLoader from 'dataloader';
 
 export function createUsersLoader(prisma: PrismaClient) {
@@ -51,6 +51,19 @@ export function createProfileLoader(prisma: PrismaClient) {
 
     return idsArray.map(
       (id) => profiles.find((profile) => profile.userId === id) ?? null,
+    );
+  });
+}
+
+export function createMemberTypeLoader(prisma: PrismaClient) {
+  return new DataLoader<string, MemberType | null>(async (ids: readonly string[]) => {
+    const idsArray = [...ids];
+    const memberTypes = await prisma.memberType.findMany({
+      where: { id: { in: idsArray } },
+    });
+
+    return idsArray.map(
+      (id) => memberTypes.find((memberType) => memberType.id === id) ?? null,
     );
   });
 }

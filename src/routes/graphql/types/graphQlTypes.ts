@@ -1,5 +1,6 @@
 import { PrismaClient } from '@prisma/client';
 import {
+  createMemberTypeLoader,
   createProfileLoader,
   createSubscribedToUserLoader,
   createUsersLoader,
@@ -13,6 +14,7 @@ export interface GqlContext {
     userSubscribedTo: ReturnType<typeof createUserSubscribedToLoader>;
     subscribedToUser: ReturnType<typeof createSubscribedToUserLoader>;
     profile: ReturnType<typeof createProfileLoader>;
+    memberType: ReturnType<typeof createMemberTypeLoader>;
   };
 }
 
