@@ -8,6 +8,7 @@ import {
   UserType,
 } from './sourceTypes.js';
 import { UUIDType } from '../types/uuid.js';
+import { parseResolveInfo } from 'graphql-parse-resolve-info';
 
 export const RootQueryType = new GraphQLObjectType({
   name: 'RootQueryType',
@@ -29,12 +30,49 @@ export const RootQueryType = new GraphQLObjectType({
     post: {
       type: PostType,
       args: { id: { type: new GraphQLNonNull(UUIDType) } },
-      resolve: (_source, { id }: { id: string }, ctx: GqlContext) =>
+      resolve: async (_source, { id }: { id: string }, ctx: GqlContext) =>
         ctx.prisma.post.findUnique({ where: { id: id } }),
     },
     users: {
       type: new GraphQLNonNull(new GraphQLList(new GraphQLNonNull(UserType))),
-      resolve: (_source, _args, ctx: GqlContext) => ctx.prisma.user.findMany(),
+      resolve: async (_source, _args, ctx: GqlContext, info) => {
+        const parsedInfo = parseResolveInfo(info);
+
+        const isUserSubscribedTo = Object.keys(
+          parsedInfo?.fieldsByTypeName?.User ?? {},
+        ).includes('userSubscribedTo');
+
+        const isSubscribedToUser = Object.keys(
+          parsedInfo?.fieldsByTypeName?.User ?? {},
+        ).includes('subscribedToUser');
+
+        const users = await ctx.prisma.user.findMany({
+          include: {
+            userSubscribedTo: isUserSubscribedTo,
+            subscribedToUser: isSubscribedToUser,
+          },
+        });
+
+        users.forEach((user) => {
+          if (isUserSubscribedTo) {
+            const authorsIds = user.userSubscribedTo.map((elem) => elem.subscriberId);
+            ctx.loaders.userSubscribedTo.prime(
+              user.id,
+              users.filter((user) => authorsIds.includes(user.id)),
+            );
+          }
+
+          if (isSubscribedToUser) {
+            const subscriberIds = user.subscribedToUser.map((elem) => elem.subscriberId);
+            ctx.loaders.subscribedToUser.prime(
+              user.id,
+              users.filter((user) => subscriberIds.includes(user.id)),
+            );
+          }
+        });
+
+        return users;
+      },
     },
     user: {
       type: UserType,
