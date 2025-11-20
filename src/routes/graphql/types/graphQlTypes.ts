@@ -1,7 +1,19 @@
 import { PrismaClient } from '@prisma/client';
+import {
+  createProfileLoader,
+  createSubscribedToUserLoader,
+  createUsersLoader,
+  createUserSubscribedToLoader,
+} from '../schema/loaders/loaders.js';
 
 export interface GqlContext {
   prisma: PrismaClient;
+  loaders: {
+    user: ReturnType<typeof createUsersLoader>;
+    userSubscribedTo: ReturnType<typeof createUserSubscribedToLoader>;
+    subscribedToUser: ReturnType<typeof createSubscribedToUserLoader>;
+    profile: ReturnType<typeof createProfileLoader>;
+  };
 }
 
 export interface CreateUserInputInterface {

@@ -63,7 +63,7 @@ export const UserType: GraphQLObjectType<UserInterface, GqlContext> =
       profile: {
         type: ProfileType,
         resolve: (source: UserInterface, _args, ctx: GqlContext) => {
-          return ctx.prisma.profile.findUnique({ where: { userId: source.id } });
+          return ctx.loaders.profile.load(source.id);
         },
       },
       posts: {
@@ -75,17 +75,13 @@ export const UserType: GraphQLObjectType<UserInterface, GqlContext> =
       userSubscribedTo: {
         type: new GraphQLNonNull(new GraphQLList(new GraphQLNonNull(UserType))),
         resolve: (source: UserInterface, _args, ctx: GqlContext) => {
-          return ctx.prisma.user.findMany({
-            where: { subscribedToUser: { some: { subscriberId: source.id } } },
-          });
+          return ctx.loaders.userSubscribedTo.load(source.id);
         },
       },
       subscribedToUser: {
         type: new GraphQLNonNull(new GraphQLList(new GraphQLNonNull(UserType))),
         resolve: (source: UserInterface, _args, ctx: GqlContext) => {
-          return ctx.prisma.user.findMany({
-            where: { userSubscribedTo: { some: { authorId: source.id } } },
-          });
+          return ctx.loaders.subscribedToUser.load(source.id);
         },
       },
     }),

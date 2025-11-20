@@ -3,6 +3,12 @@ import { createGqlResponseSchema, gqlResponseSchema } from './schemas.js';
 import { graphql, validate, specifiedRules, parse } from 'graphql';
 import { graphqlSchema } from './schema/schema.js';
 import depthLimit from 'graphql-depth-limit';
+import {
+  createProfileLoader,
+  createSubscribedToUserLoader,
+  createUsersLoader,
+  createUserSubscribedToLoader,
+} from './schema/loaders/loaders.js';
 
 const plugin: FastifyPluginAsyncTypebox = async (fastify) => {
   const { prisma } = fastify;
@@ -33,7 +39,15 @@ const plugin: FastifyPluginAsyncTypebox = async (fastify) => {
         schema: graphqlSchema,
         source: req.body.query,
         variableValues: req.body.variables,
-        contextValue: { prisma },
+        contextValue: {
+          prisma,
+          loaders: {
+            user: createUsersLoader(prisma),
+            userSubscribedTo: createUserSubscribedToLoader(prisma),
+            subscribedToUser: createSubscribedToUserLoader(prisma),
+            profile: createProfileLoader(prisma),
+          },
+        },
       });
     },
   });

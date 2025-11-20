@@ -40,7 +40,7 @@ export const RootQueryType = new GraphQLObjectType({
       type: UserType,
       args: { id: { type: new GraphQLNonNull(UUIDType) } },
       resolve: (_source, { id }: { id: string }, ctx: GqlContext) =>
-        ctx.prisma.user.findUnique({ where: { id: id } }),
+        ctx.loaders.user.load(id),
     },
     profiles: {
       type: new GraphQLNonNull(new GraphQLList(new GraphQLNonNull(ProfileType))),
